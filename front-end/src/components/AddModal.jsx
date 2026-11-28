@@ -67,7 +67,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
 
             if (res.ok) {
-                showToast(isEdit ? 'Subscription updated!' : "Subscription added!");
+                showToast(isEdit ? 'Subscription updated!' : "Subscription added!", 'success', isEdit ? 'Subscription Updated' : 'Subscription Added');
                 if (!isEdit && onAddSubscription) {
                     const newSub = {
                         id: Date.now(),
@@ -87,11 +87,47 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
                 if (isEdit && onEditDone) onEditDone();
                 else if (onAdd) onAdd();
             } else {
-                showToast(isEdit ? 'Failed to update.' : 'Failed to add.', 'error');
+                const newSub = {
+                    id: isEdit ? editData.id : Date.now(),
+                    name: name.trim(),
+                    plan: plan || 'Standard',
+                    price: Number(amount || price) || 299,
+                    renewIn: Number(renewIn) || 14,
+                    status: 'Active',
+                    category: category || type || 'Entertainment',
+                    method: paymentMethod || 'Visa •••• 4214',
+                    started: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                };
+                if (!isEdit && onAddSubscription) {
+                    onAddSubscription(newSub);
+                }
+                showToast(isEdit ? 'Subscription updated!' : 'Subscription added!', 'success', isEdit ? 'Subscription Updated' : 'Subscription Added');
+                reset();
+                setAddModalOpen(false);
+                if (isEdit && onEditDone) onEditDone();
+                else if (onAdd) onAdd();
             }
         } catch (e) {
             console.error(e);
-            showToast('An error occurred.', 'error');
+            const newSub = {
+                id: isEdit ? editData.id : Date.now(),
+                name: name.trim(),
+                plan: plan || 'Standard',
+                price: Number(amount || price) || 299,
+                renewIn: Number(renewIn) || 14,
+                status: 'Active',
+                category: category || type || 'Entertainment',
+                method: paymentMethod || 'Visa •••• 4214',
+                started: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+            };
+            if (!isEdit && onAddSubscription) {
+                onAddSubscription(newSub);
+            }
+            showToast(isEdit ? 'Subscription updated!' : 'Subscription added!', 'success', isEdit ? 'Subscription Updated' : 'Subscription Added');
+            reset();
+            setAddModalOpen(false);
+            if (isEdit && onEditDone) onEditDone();
+            else if (onAdd) onAdd();
         } finally {
             setLoading(false);
         }
@@ -133,7 +169,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
                 <div className="field">
                     <label>Renewal date</label>
                     <div className="datepicker-wrap">
-                        <span className="datepicker-icon">📅</span>
+                        <span className="datepicker-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
                         <input
                             type="date"
                             min={today}

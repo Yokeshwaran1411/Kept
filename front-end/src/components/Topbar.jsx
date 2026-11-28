@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import NotificationDrawer from './NotificationDrawer';
 
 const getInitials = (name) => {
         if (!name) return 'U';
@@ -7,10 +8,22 @@ const getInitials = (name) => {
         return name.substring(0, 2).toUpperCase();
 };
 
-export default function Topbar({ theme, toggleTheme, setActivePage, onLogout }) {
+export default function Topbar({ 
+        theme, 
+        toggleTheme, 
+        setActivePage, 
+        onLogout, 
+        notifications = [], 
+        onClearNotifications,
+        onMarkAsRead
+}) {
         const [menuOpen, setMenuOpen] = useState(false);
+        const [notifOpen, setNotifOpen] = useState(false);
         const [user, setUser] = useState({ name: '', mail: '' });
         const menuRef = useRef();
+        const notifRef = useRef();
+
+        const unreadCount = notifications.filter(n => !n.read).length;
 
         useEffect(() => {
                 const storedUser = localStorage.getItem('kept_user');
@@ -21,6 +34,9 @@ export default function Topbar({ theme, toggleTheme, setActivePage, onLogout }) 
                 const handleClickOutside = (e) => {
                         if (menuRef.current && !menuRef.current.contains(e.target)) {
                                 setMenuOpen(false);
+                        }
+                        if (notifRef.current && !notifRef.current.contains(e.target)) {
+                                setNotifOpen(false);
                         }
                 };
                 document.addEventListener('mousedown', handleClickOutside);
@@ -42,12 +58,31 @@ export default function Topbar({ theme, toggleTheme, setActivePage, onLogout }) 
                                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
                                         )}
                                 </button>
-                                <button className="icon-btn" title="Notifications">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
-                                </button>
+
+                                {/* Notification Dropdown Trigger */}
+                                <div style={{ position: 'relative' }} ref={notifRef}>
+                                        <button 
+                                                className={`icon-btn notif-bell-btn ${unreadCount > 0 ? 'has-unread' : ''}`} 
+                                                title="Notifications"
+                                                onClick={() => setNotifOpen(!notifOpen)}
+                                        >
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+                                                {unreadCount > 0 && (
+                                                        <span className="notif-badge-dot">{unreadCount > 9 ? '9+' : unreadCount}</span>
+                                                )}
+                                        </button>
+
+                                        <NotificationDrawer
+                                                isOpen={notifOpen}
+                                                onClose={() => setNotifOpen(false)}
+                                                notifications={notifications}
+                                                onClearAll={onClearNotifications}
+                                                onMarkAsRead={onMarkAsRead}
+                                        />
+                                </div>
 
                                 <div style={{ position: 'relative' }} ref={menuRef}>
-                                <div className="avatar" style={{ cursor: 'pointer' }} onClick={() => setMenuOpen(!menuOpen)}>{getInitials(user.name)}</div>
+                                        <div className="avatar" style={{ cursor: 'pointer' }} onClick={() => setMenuOpen(!menuOpen)}>{getInitials(user.name)}</div>
 
                                         <div className={`fab-menu ${menuOpen ? 'open' : ''}`} style={{
                                                 top: '45px',

@@ -58,15 +58,30 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 			{/* Mini Stat Widgets */}
 			<div className="sub-grid" style={{ gridTemplateColumns: '1fr 1fr 1fr', marginBottom: '22px' }}>
 				<div className="card" style={{ padding: '16px' }}>
-					<div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px' }}>Total Monthly</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Total Monthly</div>
+						<span style={{ color: 'var(--accent)' }}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+						</span>
+					</div>
 					<div className="mono" style={{ fontSize: '24px', fontWeight: 600 }}>₹{total.toLocaleString()}</div>
 				</div>
 				<div className="card" style={{ padding: '16px' }}>
-					<div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px' }}>Top Category</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Top Category</div>
+						<span style={{ color: 'var(--accent)' }}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+						</span>
+					</div>
 					<div style={{ fontSize: '20px', fontWeight: 600 }}>{highestCategory}</div>
 				</div>
 				<div className="card" style={{ padding: '16px' }}>
-					<div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px' }}>Avg. Subscription</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Avg. Subscription</div>
+						<span style={{ color: 'var(--accent)' }}>
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+						</span>
+					</div>
 					<div className="mono" style={{ fontSize: '24px', fontWeight: 600 }}>₹{avgSubscription.toLocaleString()}</div>
 				</div>
 			</div>

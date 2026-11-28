@@ -34,17 +34,17 @@ export default function SubscriptionList({
 					setSubscriptions(data.subscriptions);
 				}
 				if (isManual) {
-					showToast(`Fetched subscriptions for ${emailToUse}`, 'success');
+					showToast('Subscriptions refreshed', 'success');
 				}
 			} else {
 				if (isManual) {
-					showToast(`Backend responded with status ${status || 'error'}`, 'info');
+					showToast('Failed to fetch subscriptions', 'error');
 				}
 			}
 		} catch (err) {
-			console.log('GET /api/subscriptions call attempted:', err.message);
+			console.log('Fetch subscriptions error:', err.message);
 			if (isManual) {
-				showToast(`GET /api/subscriptions attempted for ${userEmail}`, 'info');
+				showToast('Unable to connect to server', 'error');
 			}
 		} finally {
 			setIsFetching(false);
@@ -90,8 +90,14 @@ export default function SubscriptionList({
 							Simulate 0 Subscriptions
 						</button>
 					)}
-					<button className="btn btn-primary" onClick={() => setAddModalOpen(true)}>
-						+ Add subscription
+					<button className="btn btn-primary btn-round-action" onClick={() => setAddModalOpen(true)}>
+						<span className="action-circle-icon">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+								<line x1="12" y1="5" x2="12" y2="19" />
+								<line x1="5" y1="12" x2="19" y2="12" />
+							</svg>
+						</span>
+						<span>Add subscription</span>
 					</button>
 				</div>
 			</div>
@@ -140,13 +146,13 @@ export default function SubscriptionList({
 						<button 
 							className={`btn btn-ghost btn-xs refetch-btn ${isFetching ? 'spinning' : ''}`}
 							onClick={() => fetchSubscriptions(true)}
-							title="Re-fetch user subscriptions from backend GET API"
+							title="Refresh subscriptions"
 						>
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 								<path d="M21.5 2v6h-6M2.5 22v-6h6" />
 								<path d="M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
 							</svg>
-							{isFetching ? 'Syncing...' : 'Sync GET'}
+							{isFetching ? 'Refreshing...' : 'Refresh'}
 						</button>
 					</div>
 

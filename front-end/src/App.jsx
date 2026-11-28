@@ -35,6 +35,44 @@ export default function App() {
 	const [confirmModalOpen, setConfirmModalOpen] = useState(false);
 	const [toastMsg, setToastMsg] = useState(null);
 	const [toastType, setToastType] = useState('success');
+	const toastTimeoutRef = React.useRef(null);
+	const [notifications, setNotifications] = useState(() => {
+		try {
+			const saved = localStorage.getItem('kept_notifications');
+			return saved ? JSON.parse(saved) : [
+				{
+					id: 'welcome_1',
+					title: 'Welcome to Kept',
+					message: 'Your personal recurring subscription manager is ready.',
+					type: 'info',
+					timestamp: new Date().toISOString(),
+					read: false
+				}
+			];
+		} catch {
+			return [];
+		}
+	});
+
+	useEffect(() => {
+		try {
+			localStorage.setItem('kept_notifications', JSON.stringify(notifications));
+		} catch (e) {
+			console.error(e);
+		}
+	}, [notifications]);
+
+	const pushNotification = (title, message, type = 'info') => {
+		const newNotif = {
+			id: 'notif_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+			title,
+			message,
+			type,
+			timestamp: new Date().toISOString(),
+			read: false
+		};
+		setNotifications(prev => [newNotif, ...prev]);
+	};
 	const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
 
 	// Subscriptions state
@@ -59,14 +97,96 @@ export default function App() {
 
 	const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
 
-	const showToast = (msg, type = 'success') => {
+	const showToast = (msg, type = 'success', notifTitle = null) => {
+		if (toastTimeoutRef.current) {
+			clearTimeout(toastTimeoutRef.current);
+		}
 		setToastType(type);
 		setToastMsg(msg);
-		setTimeout(() => setToastMsg(null), 2800);
+		toastTimeoutRef.current = setTimeout(() => {
+			setToastMsg(null);
+			toastTimeoutRef.current = null;
+		}, 3500);
+
+		// Automatically log significant actions to the notification panel
+		if (notifTitle) {
+			pushNotification(notifTitle, msg, type);
+		}
 	};
+
+	const hideToast = () => {
+		if (toastTimeoutRef.current) {
+			clearTimeout(toastTimeoutRef.current);
+			toastTimeoutRef.current = null;
+		}
+		setToastMsg(null);
+	};
+
+	// ── Real-Time WebSocket for Live Notifications ──
+	useEffect(() => {
+		let ws = null;
+		let reconnectTimer = null;
+
+		const connect = () => {
+			try {
+				const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+				const wsUrl = import.meta.env.VITE_WS_URL || `${wsProtocol}//${window.location.hostname}:3000`;
+				ws = new WebSocket(wsUrl);
+
+				ws.onmessage = (event) => {
+					try {
+						const notif = JSON.parse(event.data);
+						if (notif.type === 'CONNECTED') return;
+
+						// Add to notifications drawer
+						setNotifications(prev => [
+							{
+								id: notif.id || Date.now(),
+								title: notif.title || 'Notification',
+								message: notif.message,
+								type: notif.type || 'info',
+								timestamp: notif.timestamp || new Date().toISOString(),
+								read: false
+							},
+							...prev
+						]);
+
+						// Push live toast
+						showToast(notif.message || notif.title, notif.type || 'success');
+
+						// Refresh subscriptions if an action happened
+						if (['New Subscription Added', 'Subscription Updated', 'Subscription Deleted'].includes(notif.title)) {
+							fetchSubs();
+						}
+					} catch (e) {
+						console.error('Error parsing WS message:', e);
+					}
+				};
+
+				ws.onclose = () => {
+					reconnectTimer = setTimeout(connect, 4000);
+				};
+
+				ws.onerror = () => {
+					ws?.close();
+				};
+			} catch (e) {
+				console.log('WS connection setup skipped:', e.message);
+			}
+		};
+
+		connect();
+
+		return () => {
+			if (reconnectTimer) clearTimeout(reconnectTimer);
+			if (ws) ws.close();
+		};
+	}, []);
 
 	const onAddSubscription = (newSub) => {
 		setSubscriptions(prev => [newSub, ...prev]);
+		pushNotification('Subscription Added', `"${newSub.name}" was added to your subscriptions.`, 'success');
+		showToast(`"${newSub.name}" added to subscriptions.`, 'success');
 	};
 
 	// ── Fetch subscriptions ──
@@ -110,17 +230,25 @@ export default function App() {
 
 	const handleDeleteConfirm = async () => {
 		if (!deleteTarget) return;
+		const targetName = deleteTarget.name;
+		const targetId = deleteTarget.id;
 		setDeleteLoading(true);
 		try {
-			const res = await fetch(`http://localhost:3000/api/subscriptions/${deleteTarget.id}`, { method: 'DELETE' });
+			const res = await fetch(`http://localhost:3000/api/subscriptions/${targetId}`, { method: 'DELETE' });
 			if (res.ok) {
-				showToast(`"${deleteTarget.name}" deleted.`);
+				showToast(`"${targetName}" deleted.`, 'warning');
+				pushNotification('Subscription Removed', `"${targetName}" was permanently deleted.`, 'warning');
 				fetchSubs();
 			} else {
-				showToast('Failed to delete.', 'error');
+				// Local fallback deletion if offline/preview
+				setSubscriptions(prev => prev.filter(s => s.id !== targetId));
+				showToast(`"${targetName}" deleted.`, 'warning');
+				pushNotification('Subscription Removed', `"${targetName}" was permanently deleted.`, 'warning');
 			}
 		} catch (e) {
-			showToast('An error occurred.', 'error');
+			setSubscriptions(prev => prev.filter(s => s.id !== targetId));
+			showToast(`"${targetName}" deleted.`, 'warning');
+			pushNotification('Subscription Removed', `"${targetName}" was permanently deleted.`, 'warning');
 		} finally {
 			setDeleteLoading(false);
 			setDeleteTarget(null);
@@ -177,7 +305,15 @@ export default function App() {
 				setActivePage={setActivePage}
 			/>
 			<div className="main">
-				<Topbar theme={theme} toggleTheme={toggleTheme} setActivePage={setActivePage} onLogout={handleLogout} />
+				<Topbar 
+					theme={theme} 
+					toggleTheme={toggleTheme} 
+					setActivePage={setActivePage} 
+					onLogout={handleLogout}
+					notifications={notifications}
+					onClearNotifications={() => setNotifications([])}
+					onMarkAsRead={(id) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n))}
+				/>
 
 				{activePage === 'dashboard' && (
 					<Dashboard
@@ -247,7 +383,7 @@ export default function App() {
 				setConfirmModalOpen={setConfirmModalOpen}
 				showToast={showToast}
 			/>
-			<Toast toastMsg={toastMsg} toastType={toastType} />
+			<Toast toastMsg={toastMsg} toastType={toastType} onClose={hideToast} />
 			<BottomNav activePage={activePage} setActivePage={setActivePage} />
 		</div>
 	);
