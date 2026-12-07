@@ -1,5 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import {
+    CreditCardIcon,
+    XIcon,
+    EditIcon,
+    TrashIcon,
+    ChevronRightIcon,
+    MoreHorizontalIcon,
+} from './icons/AnimatedIcons';
 
 /* ─── Payment icon map ─── */
 const METHOD_ICON = {
@@ -12,11 +20,7 @@ const METHOD_ICON = {
         label: 'UPI', color: '#7c6af7',
     },
     Card: {
-        icon: (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="1" y="4" width="22" height="16" rx="2" ry="2" /><line x1="1" y1="10" x2="23" y2="10" />
-            </svg>
-        ),
+        icon: <CreditCardIcon size={13} />,
         label: 'Card', color: '#3ddc97',
     },
     Cash: {
@@ -91,9 +95,7 @@ function SubCardPopover({ s, closePopover, onEdit, onDelete }) {
                         <span className="popover-category-tag">{category}</span>
                     </div>
                     <button type="button" className="popover-close-btn" onClick={closePopover} title="Close">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
+                        <XIcon size={14} strokeWidth={2.5} />
                     </button>
                 </div>
 
@@ -124,19 +126,14 @@ function SubCardPopover({ s, closePopover, onEdit, onDelete }) {
                         onKeyDown={e => e.key === 'Enter' && (closePopover(), onEdit && onEdit(s))}
                     >
                         <div className="action-icon-wrapper edit-icon-bg">
-                            <svg className="action-icon edit-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path className="pencil-body" d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                                <path className="pencil-line" d="M15 5l4 4" />
-                            </svg>
+                            <EditIcon size={18} strokeWidth={2.2} className="action-icon edit-icon" />
                         </div>
                         <div className="action-text-content">
                             <div className="action-title">Edit Subscription</div>
                             <div className="action-description">Update plan, amount or renewal date</div>
                         </div>
                         <div className="action-arrow">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
-                            </svg>
+                            <ChevronRightIcon size={14} strokeWidth={2.2} />
                         </div>
                     </div>
 
@@ -147,21 +144,14 @@ function SubCardPopover({ s, closePopover, onEdit, onDelete }) {
                         onKeyDown={e => e.key === 'Enter' && (closePopover(), onDelete && onDelete(s))}
                     >
                         <div className="action-icon-wrapper delete-icon-bg">
-                            <svg className="action-icon delete-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path className="trash-lid" d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                <path className="trash-body" d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                <line className="trash-stripe-1" x1="10" y1="11" x2="10" y2="17" />
-                                <line className="trash-stripe-2" x1="14" y1="11" x2="14" y2="17" />
-                            </svg>
+                            <TrashIcon size={18} strokeWidth={2.2} className="action-icon delete-icon" />
                         </div>
                         <div className="action-text-content">
                             <div className="action-title">Delete Subscription</div>
                             <div className="action-description">Remove permanently from your account</div>
                         </div>
                         <div className="action-arrow">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
-                            </svg>
+                            <ChevronRightIcon size={14} strokeWidth={2.2} />
                         </div>
                     </div>
                 </div>
@@ -211,11 +201,7 @@ export default function SubCard({ s, isActive, openPopover, closePopover, onEdit
                             onClick={handleCardClick}
                             title="Actions"
                         >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                                <circle cx="12" cy="5"  r="1.2" />
-                                <circle cx="12" cy="12" r="1.2" />
-                                <circle cx="12" cy="19" r="1.2" />
-                            </svg>
+                            <MoreHorizontalIcon size={15} strokeWidth={2.4} />
                         </button>
                     </div>
                 </div>

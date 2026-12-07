@@ -51,6 +51,48 @@ class UserModel {
             throw error;
         }
     }
+
+    async getConfig(userId) {
+        const defaultConfig = { SMOS: false, SYE: true, SUE: true };
+        try {
+            const query = 'SELECT user_config FROM user.user_config WHERE user_id = ?';
+            const [rows] = await db.execute(query, [userId]);
+            if (rows.length === 0 || !rows[0].user_config) {
+                return defaultConfig;
+            }
+            const raw = rows[0].user_config;
+            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            return { ...defaultConfig, ...parsed };
+        } catch (error) {
+            console.error(`[UserModel.getConfig] Error fetching config for user ID: ${userId}:`, error.message);
+            throw error;
+        }
+    }
+
+    async upsertConfig(userId, config) {
+        try {
+            const jsonStr = JSON.stringify(config);
+            const [existing] = await db.execute(
+                'SELECT user_id FROM user.user_config WHERE user_id = ?',
+                [userId]
+            );
+            if (existing.length > 0) {
+                await db.execute(
+                    'UPDATE user.user_config SET user_config = ? WHERE user_id = ?',
+                    [jsonStr, userId]
+                );
+            } else {
+                await db.execute(
+                    'INSERT INTO user.user_config (user_id, user_config) VALUES (?, ?)',
+                    [userId, jsonStr]
+                );
+            }
+            return config;
+        } catch (error) {
+            console.error(`[UserModel.upsertConfig] Error saving config for user ID: ${userId}:`, error.message);
+            throw error;
+        }
+    }
 }
 
 module.exports = new UserModel();

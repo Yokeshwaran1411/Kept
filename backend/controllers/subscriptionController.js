@@ -3,9 +3,9 @@ const { broadcastNotification } = require('../utils/websocket');
 
 const createSubscription = async (req, res) => {
     try {
-        const { ctid, type, name, amount, renewal_date, method, method_details } = req.body;
+        const { ctid, type, name, duration, amount, renewal_date, method, method_details } = req.body;
         if (!name || !ctid) return res.status(400).json({ error: 'Please provide name and ctid' });
-        const newSub = await subscriptionModel.create({ ctid, type, name, amount, renewal_date, method, method_details });
+        const newSub = await subscriptionModel.create({ ctid, type, name, duration, amount, renewal_date, method, method_details });
 
         // Broadcast real-time notification
         broadcastNotification({
@@ -41,8 +41,8 @@ const getSubscriptions = async (req, res) => {
 const updateSubscription = async (req, res) => {
     try {
         const { id } = req.params;
-        const { type, name, amount, renewal_date, method, method_details } = req.body;
-        const updatedSub = await subscriptionModel.update(id, { type, name, amount, renewal_date, method, method_details });
+        const { type, name, duration, amount, renewal_date, method, method_details } = req.body;
+        const updatedSub = await subscriptionModel.update(id, { type, name, duration, amount, renewal_date, method, method_details });
 
         // Broadcast real-time notification
         broadcastNotification({

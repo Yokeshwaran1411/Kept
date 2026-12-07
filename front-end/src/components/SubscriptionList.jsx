@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import SubCard from './SubCard';
 import EmptySubscriptions from './EmptySubscriptions';
+import Categories from '../configs/categoryConfig';
 import { getSubscriptions } from '../api';
+import { PlusIcon, SearchIcon, RefreshCwIcon } from './icons/AnimatedIcons';
 
 export default function SubscriptionList({ 
 	subscriptions, 
@@ -59,11 +61,11 @@ export default function SubscriptionList({
 	const filteredSubscriptions = subscriptions.filter(s => {
 		const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
 		                      (s.category && s.category.toLowerCase().includes(searchQuery.toLowerCase()));
-		const matchesCategory = selectedCategory === 'All' || s.category === selectedCategory;
+		const matchesCategory = selectedCategory === 'All' || s.category === selectedCategory || s.type === selectedCategory;
 		return matchesSearch && matchesCategory;
 	});
 
-	const categories = ['All', ...new Set(subscriptions.map(s => s.category).filter(Boolean))];
+	const categories = ['All', ...Categories.Name];
 
 	// Toggle helper for easy testing of empty state vs active state
 	const handleClearAll = () => {
@@ -92,10 +94,7 @@ export default function SubscriptionList({
 					)}
 					<button className="btn btn-primary btn-round-action" onClick={() => setAddModalOpen(true)}>
 						<span className="action-circle-icon">
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
-								<line x1="12" y1="5" x2="12" y2="19" />
-								<line x1="5" y1="12" x2="19" y2="12" />
-							</svg>
+							<PlusIcon size={14} strokeWidth={2.8} />
 						</span>
 						<span>Add subscription</span>
 					</button>
@@ -116,10 +115,7 @@ export default function SubscriptionList({
 					{/* Controls: Search, Filter & Re-fetch */}
 					<div className="sub-controls-bar">
 						<div className="sub-search-input">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-								<circle cx="11" cy="11" r="8" />
-								<line x1="21" y1="21" x2="16.65" y2="16.65" />
-							</svg>
+							<SearchIcon size={15} />
 							<input 
 								type="text" 
 								placeholder="Search subscriptions by name or category..." 
@@ -144,17 +140,18 @@ export default function SubscriptionList({
 						</div>
 
 						<button 
-							className={`btn btn-ghost btn-xs refetch-btn ${isFetching ? 'spinning' : ''}`}
+							className={`btn btn-ghost btn-xs refetch-btn flex justify-center gap-4 ${isFetching ? 'spinning' : ''}`}
 							onClick={() => fetchSubscriptions(true)}
 							title="Refresh subscriptions"
 						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-								<path d="M21.5 2v6h-6M2.5 22v-6h6" />
-								<path d="M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-							</svg>
+							<RefreshCwIcon size={14} />
 							{isFetching ? 'Refreshing...' : 'Refresh'}
 						</button>
 					</div>
+
+					{
+						
+					}
 
 					{/* Subscription Cards Grid */}
 					{filteredSubscriptions.length === 0 ? (

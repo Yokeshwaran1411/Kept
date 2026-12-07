@@ -339,7 +339,7 @@ export default function App() {
 				)}
 				{activePage === 'analytics'     && <Analytics activePage={activePage} subscriptions={subscriptions} setAddModalOpen={setAddModalOpen} />}
 				{activePage === 'calendar'      && <Calendar subscriptions={subscriptions} />}
-				{activePage === 'settings'      && <Settings showToast={showToast} />}
+				{activePage === 'settings'      && <Settings user={(() => { try { return JSON.parse(localStorage.getItem('kept_user')); } catch { return null; } })()} showToast={showToast} />}
 				{activePage === 'profile'       && <Profile setConfirmModalOpen={setConfirmModalOpen} showToast={showToast} />}
 			</div>
 

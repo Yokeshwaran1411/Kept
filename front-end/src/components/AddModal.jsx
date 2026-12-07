@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import Categories from '../configs/categoryConfig';
 import './AddModal.css';
+import { CalendarIcon } from './icons/AnimatedIcons';
 
 const SELECT_STYLE = {
     width: '100%', padding: '10px 14px', borderRadius: '10px',
@@ -15,6 +17,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
     const [amount,        setAmount]        = useState('');
     const [price,         setPrice]         = useState('');
     const [type,          setType]          = useState('');
+    const [duration,      setDuration]      = useState('Monthly');
     const [renewalDate,   setRenewalDate]   = useState('');
     const [renewIn,       setRenewIn]       = useState('14');
     const [category,      setCategory]      = useState('Entertainment');
@@ -30,6 +33,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
             setName(editData.name || '');
             setAmount(editData.amount || '');
             setType(editData.type || editData.category || '');
+            setDuration(editData.duration || 'Monthly');
             setCategory(editData.category || 'Entertainment');
             setPlan(editData.plan || 'Standard');
             setRenewalDate(editData.renewal_date ? editData.renewal_date.slice(0, 10) : '');
@@ -40,7 +44,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
     }, [editData]);
 
     const reset = () => {
-        setName(''); setAmount(''); setPrice(''); setType(''); setRenewalDate('');
+        setName(''); setAmount(''); setPrice(''); setType(''); setDuration('Monthly'); setRenewalDate('');
         setRenewIn('14'); setCategory('Entertainment'); setPlan('Standard');
         setPaymentMethod(''); setPaymentDetails(''); setAdvOpen(false);
     };
@@ -56,6 +60,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
 
             const payload = {
                 ctid: user.id, name, amount: amount || price, type: type || category,
+                duration,
                 renewal_date: renewalDate || null,
                 method: paymentMethod || null,
                 method_details: paymentDetails || null,
@@ -74,6 +79,7 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
                         name: name.trim(),
                         plan: plan || 'Standard',
                         price: Number(amount || price) || 299,
+                        duration,
                         renewIn: Number(renewIn) || 14,
                         status: 'Active',
                         category: category || type || 'Entertainment',
@@ -165,11 +171,22 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
                     </div>
                 </div>
 
+                {/* Billing cycle / duration */}
+                <div className="field">
+                    <label>Billing cycle</label>
+                    <select style={SELECT_STYLE} value={duration} onChange={e => setDuration(e.target.value)}>
+                        <option value="Monthly">Monthly</option>
+                        <option value="Yearly">Yearly</option>
+                        <option value="Quarterly">Quarterly</option>
+                        <option value="Weekly">Weekly</option>
+                    </select>
+                </div>
+
                 {/* Renewal date */}
                 <div className="field">
                     <label>Renewal date</label>
                     <div className="datepicker-wrap">
-                        <span className="datepicker-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                        <span className="datepicker-icon"><CalendarIcon size={15} /></span>
                         <input
                             type="date"
                             min={today}
@@ -185,14 +202,9 @@ export default function AddModal({ addModalOpen, setAddModalOpen, showToast, onA
                     <label>Category</label>
                     <select style={SELECT_STYLE} value={type || category} onChange={e => { setType(e.target.value); setCategory(e.target.value); }}>
                         <option value="">Select category</option>
-                        <option>Entertainment</option>
-                        <option>Productivity</option>
-                        <option>Development</option>
-                        <option>Cloud</option>
-                        <option>Health &amp; Fitness</option>
-                        <option>Education</option>
-                        <option>Finance</option>
-                        <option>Other</option>
+                        {Categories.Name.map(cat => (
+                            <option key={cat} value={cat}>{cat}</option>
+                        ))}
                     </select>
                 </div>
 

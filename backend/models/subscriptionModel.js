@@ -1,15 +1,15 @@
 const db = require('../configs/db');
 
 class SubscriptionModel {
-    async create({ ctid, type, name, amount, renewal_date, method, method_details }) {
+    async create({ ctid, type, name, duration, amount, renewal_date, method, method_details }) {
         console.log(`[SubscriptionModel.create] Creating subscription "${name}" for ctid: ${ctid}, amount: ${amount}`);
         try {
             const query = `INSERT INTO subscriptions.subscriptions
-                (ctid, type, name, amount, renewal_date, method, method_details)
-                VALUES (?, ?, ?, ?, ?, ?, ?)`;
-            const [result] = await db.execute(query, [ctid, type, name, amount || null, renewal_date || null, method || null, method_details || null]);
+                (ctid, type, name, duration, amount, renewal_date, method, method_details)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+            const [result] = await db.execute(query, [ctid, type, name, duration || 'Monthly', amount || null, renewal_date || null, method || null, method_details || null]);
             console.log(`[SubscriptionModel.create] Subscription "${name}" created with ID: ${result.insertId} for ctid: ${ctid}`);
-            return { id: result.insertId, ctid, type, name, amount, renewal_date, method, method_details };
+            return { id: result.insertId, ctid, type, name, duration: duration || 'Monthly', amount, renewal_date, method, method_details };
         } catch (error) {
             console.error(`[SubscriptionModel.create] Failed to create subscription "${name}" for ctid ${ctid}:`, error.message);
             throw error;
@@ -29,15 +29,15 @@ class SubscriptionModel {
         }
     }
 
-    async update(id, { type, name, amount, renewal_date, method, method_details }) {
+    async update(id, { type, name, duration, amount, renewal_date, method, method_details }) {
         console.log(`[SubscriptionModel.update] Updating subscription ID: ${id} ("${name}")`);
         try {
             const query = `UPDATE subscriptions.subscriptions
-                SET type = ?, name = ?, amount = ?, renewal_date = ?, method = ?, method_details = ?
+                SET type = ?, name = ?, duration = ?, amount = ?, renewal_date = ?, method = ?, method_details = ?
                 WHERE id = ?`;
-            const [result] = await db.execute(query, [type, name, amount || null, renewal_date || null, method || null, method_details || null, id]);
+            const [result] = await db.execute(query, [type, name, duration || 'Monthly', amount || null, renewal_date || null, method || null, method_details || null, id]);
             console.log(`[SubscriptionModel.update] Updated subscription ID: ${id}. Affected rows: ${result.affectedRows}`);
-            return { id, type, name, amount, renewal_date, method, method_details };
+            return { id, type, name, duration: duration || 'Monthly', amount, renewal_date, method, method_details };
         } catch (error) {
             console.error(`[SubscriptionModel.update] Failed updating subscription ID ${id}:`, error.message);
             throw error;

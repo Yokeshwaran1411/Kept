@@ -282,6 +282,7 @@ export default function Auth({ onLogin, showToast }) {
 						{isLogin ? 'Sign In' : 'Sign Up'}
 					</button>
 
+					{/* Continue with Google disabled for now
 					<div className="auth-divider">
 						<span>or</span>
 					</div>
@@ -316,6 +317,7 @@ export default function Auth({ onLogin, showToast }) {
 							<span>Continue with Google</span>
 						</button>
 					</div>
+					*/}
 				</form>
 
 				<div className="auth-footer">

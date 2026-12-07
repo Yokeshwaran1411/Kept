@@ -156,9 +156,40 @@ const updateUser = async (req, res) => {
     }
 };
 
+const getUserConfig = async (req, res) => {
+    try {
+        const userId = req.params.id;
+        if (!userId) {
+            return res.status(400).json({ error: 'User ID is required' });
+        }
+        const config = await userModel.getConfig(userId);
+        res.status(200).json({ config });
+    } catch (error) {
+        console.error('Get user config error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+const updateUserConfig = async (req, res) => {
+    try {
+        const userId = req.params.id;
+        const { config } = req.body;
+        if (!userId || !config || typeof config !== 'object') {
+            return res.status(400).json({ error: 'User ID and a valid config object are required' });
+        }
+        const savedConfig = await userModel.upsertConfig(userId, config);
+        res.status(200).json({ message: 'User config updated successfully', config: savedConfig });
+    } catch (error) {
+        console.error('Update user config error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     registerUser,
     loginUser,
     googleAuth,
-    updateUser
+    updateUser,
+    getUserConfig,
+    updateUserConfig
 };

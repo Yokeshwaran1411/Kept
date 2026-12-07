@@ -13,6 +13,7 @@
         --accent-deep: #0f7a52;
         --accent-glow: rgba(61, 220, 151, 0.16);
         --danger: #e5695f;
+        --danger-glow: rgba(229, 105, 95, 0.14);
         --radius-sm: 10px;
         --radius-md: 14px;
         --radius-lg: 20px;
@@ -33,6 +34,7 @@ body {
         background:
                 radial-gradient(1100px 480px at 14% -8%, rgba(61, 220, 151, 0.10), transparent 60%),
                 radial-gradient(900px 520px at 100% 0%, rgba(61, 220, 151, 0.05), transparent 55%),
+                radial-gradient(820px 460px at 88% 92%, rgba(229, 105, 95, 0.07), transparent 60%),
                 var(--bg);
         background-size: 140% 140%, 140% 140%, auto;
         animation: driftGlow 26s ease-in-out infinite;

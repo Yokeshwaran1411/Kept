@@ -20,7 +20,13 @@ if (process.env.DB_HOST) {
     queueLimit: 0
   };
 } else if (process.env.DATABASE_URL) {
-  poolConfig = process.env.DATABASE_URL;
+  poolConfig = {
+    uri: process.env.DATABASE_URL,
+    ssl: {
+      minVersion: 'TLSv1.2',
+      rejectUnauthorized: true
+    }
+  };
 } else {
   poolConfig = {};
 }

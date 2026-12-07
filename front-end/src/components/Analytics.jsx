@@ -1,31 +1,26 @@
 import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import EmptySubscriptions from './EmptySubscriptions';
+import { CreditCardIcon, TrendingUpIcon, LineChartIcon } from './icons/AnimatedIcons';
 
 const COLORS = ['#3ddc97', '#2bb97a', '#22c17e', '#0f7a52', '#e5a95f', '#e5695f'];
 
-const mockTrendData = [
-	{ month: 'Apr', spend: 7200 },
-	{ month: 'May', spend: 7450 },
-	{ month: 'Jun', spend: 7450 },
-	{ month: 'Jul', spend: 8000 },
-	{ month: 'Aug', spend: 8150 },
-	{ month: 'Sep', spend: 8420 },
-];
+const getMonthlyAmount = (s) => {
+	const raw = Number(s.price ?? s.amount ?? 0);
+	const cycle = (s.duration || 'Monthly').toLowerCase();
+	if (cycle === 'yearly' || cycle === 'annual') return raw / 12;
+	if (cycle === 'quarterly') return raw / 3;
+	if (cycle === 'weekly') return raw * 4.33;
+	return raw;
+};
 
 export default function Analytics({ activePage, subscriptions, setAddModalOpen }) {
-	if (!subscriptions || subscriptions.length === 0) {
-		return (
-			<div className="page active empty-page">
-				<EmptySubscriptions setAddModalOpen={setAddModalOpen} />
-			</div>
-		);
-	}
-	const { total, categories, highestCategory, avgSubscription } = useMemo(() => {
+	const { total, categories, highestCategory, avgSubscription, trendData } = useMemo(() => {
+		const list = subscriptions || [];
 		let t = 0;
 		const cats = {};
-		subscriptions.forEach(s => {
-			const price = Number(s.duration || s.price || 0);
+		list.forEach(s => {
+			const price = Math.round(getMonthlyAmount(s));
 			const category = s.type || s.category || 'General';
 			t += price;
 			if (!cats[category]) cats[category] = { amount: 0, items: [] };
@@ -42,10 +37,33 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 		})).sort((a, b) => b.amount - a.amount);
 
 		const highest = sortedCats[0] ? sortedCats[0].name : 'N/A';
-		const avg = subscriptions.length ? Math.round(t / subscriptions.length) : 0;
+		const avg = list.length ? Math.round(t / list.length) : 0;
 
-		return { total: t, categories: sortedCats, highestCategory: highest, avgSubscription: avg };
+		const now = new Date();
+		const months = [];
+		for (let i = 5; i >= 0; i--) {
+			const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+			const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59);
+			const label = d.toLocaleDateString('en-US', { month: 'short' });
+			const spend = list.reduce((sum, s) => {
+				const startRaw = s.started || s.created_at || s.renewal_date;
+				const startDate = startRaw ? new Date(startRaw) : null;
+				const isActiveInMonth = !startDate || isNaN(startDate.getTime()) || startDate <= monthEnd;
+				return isActiveInMonth ? sum + Math.round(getMonthlyAmount(s)) : sum;
+			}, 0);
+			months.push({ month: label, spend });
+		}
+
+		return { total: t, categories: sortedCats, highestCategory: highest, avgSubscription: avg, trendData: months };
 	}, [subscriptions]);
+
+	if (!subscriptions || subscriptions.length === 0) {
+		return (
+			<div className="page active empty-page">
+				<EmptySubscriptions setAddModalOpen={setAddModalOpen} />
+			</div>
+		);
+	}
 
 	if (activePage !== 'analytics') return null;
 
@@ -61,7 +79,7 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
 						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Total Monthly</div>
 						<span style={{ color: 'var(--accent)' }}>
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+							<CreditCardIcon size={18} />
 						</span>
 					</div>
 					<div className="mono" style={{ fontSize: '24px', fontWeight: 600 }}>₹{total.toLocaleString()}</div>
@@ -70,7 +88,7 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
 						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Top Category</div>
 						<span style={{ color: 'var(--accent)' }}>
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+							<TrendingUpIcon size={18} />
 						</span>
 					</div>
 					<div style={{ fontSize: '20px', fontWeight: 600 }}>{highestCategory}</div>
@@ -79,7 +97,7 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
 						<div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Avg. Subscription</div>
 						<span style={{ color: 'var(--accent)' }}>
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+							<LineChartIcon size={18} />
 						</span>
 					</div>
 					<div className="mono" style={{ fontSize: '24px', fontWeight: 600 }}>₹{avgSubscription.toLocaleString()}</div>
@@ -120,7 +138,7 @@ export default function Analytics({ activePage, subscriptions, setAddModalOpen }
 					<h3 style={{ margin: '0 0 16px 0', fontSize: '15px' }}>6-Month Trend</h3>
 					<div style={{ flex: 1, minHeight: 0, marginLeft: '-15px' }}>
 						<ResponsiveContainer width="100%" height="100%">
-							<BarChart data={mockTrendData}>
+							<BarChart data={trendData}>
 								<CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
 								<XAxis dataKey="month" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
 								<YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={val => `₹${val}`} />

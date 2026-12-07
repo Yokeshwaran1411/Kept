@@ -1,4 +1,11 @@
 import React, { useState } from 'react';
+import Categories from '../configs/categoryConfig';
+import {
+	PlusIcon,
+	ClockIcon,
+	CreditCardIcon,
+	TrendingUpIcon,
+} from './icons/AnimatedIcons';
 
 export default function EmptySubscriptions({ setAddModalOpen, onAddSubscription, userEmail, onRefetch, isFetching }) {
 	const [activeCategory, setActiveCategory] = useState('All');
@@ -14,7 +21,7 @@ export default function EmptySubscriptions({ setAddModalOpen, onAddSubscription,
 		{ name: 'Figma Pro', plan: 'Professional', price: 1250, category: 'Design', color: '#F24E1E', icon: '🎨', badge: 'Design' },
 	];
 
-	const categories = ['All', 'Entertainment', 'Music & Audio', 'Dev Tools', 'AI & Tools', 'Cloud', 'Design'];
+	const categories = ['All', ...Categories.Name];
 
 	const filteredServices = activeCategory === 'All' 
 		? serviceCatalog 
@@ -174,10 +181,7 @@ export default function EmptySubscriptions({ setAddModalOpen, onAddSubscription,
 							</div>
 							<button className="btn-add-quick rounded-action-btn" title={`Add ${service.name} to subscriptions`}>
 								<span className="action-circle-icon mini">
-									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-										<line x1="12" y1="5" x2="12" y2="19" />
-										<line x1="5" y1="12" x2="19" y2="12" />
-									</svg>
+									<PlusIcon size={12} strokeWidth={3} />
 								</span>
 								<span>Add</span>
 							</button>
@@ -189,21 +193,21 @@ export default function EmptySubscriptions({ setAddModalOpen, onAddSubscription,
 			{/* Feature Highlights Bar */}
 			<div className="panoramic-highlights-strip">
 				<div className="highlight-column">
-					<div className="highlight-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+					<div className="highlight-icon"><ClockIcon size={20} /></div>
 					<div className="highlight-info">
 						<h4>Automated Renewal Reminders</h4>
 						<p>Track renewal dates automatically before you get hit with surprise recurring charges.</p>
 					</div>
 				</div>
 				<div className="highlight-column">
-					<div className="highlight-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+					<div className="highlight-icon"><CreditCardIcon size={20} /></div>
 					<div className="highlight-info">
 						<h4>Payment Method Tracking</h4>
 						<p>Keep track of which credit card, debit card, or UPI wallet is tied to each subscription.</p>
 					</div>
 				</div>
 				<div className="highlight-column">
-					<div className="highlight-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 7 13.5 15.5l-4-4L2 17"/><path d="M16 7h6v6"/></svg></div>
+					<div className="highlight-icon"><TrendingUpIcon size={20} /></div>
 					<div className="highlight-info">
 						<h4>Burn Rate & Category Insights</h4>
 						<p>Visualize spending across Entertainment, Work, and Cloud storage with live analytics.</p>
