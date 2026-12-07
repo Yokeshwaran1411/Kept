@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { getUserConfig, updateUserConfig } from '../api/user';
+import { THEME_COLORS, applyThemeColor } from '../utils/themeColor';
 
 const DEFAULT_CONFIG = {
     SMOS: true,
     SYE: true,
-    SUE: true
+    SUE: true,
+    themeColor: 'emerald'
 };
 
 const Toggle = ({ defaultOn, checked, onChange }) => {
@@ -121,7 +123,11 @@ export default function Settings({ user, showToast }) {
         let cancelled = false;
         getUserConfig(user.id).then((res) => {
             if (!cancelled && res.ok && res.data?.config) {
-                setConfig({ ...DEFAULT_CONFIG, ...res.data.config });
+                const merged = { ...DEFAULT_CONFIG, ...res.data.config };
+                setConfig(merged);
+                if (merged.themeColor) {
+                    applyThemeColor(merged.themeColor);
+                }
             }
         });
         return () => { cancelled = true; };
@@ -190,6 +196,38 @@ export default function Settings({ user, showToast }) {
                     {activeTab === 'Appearance' && (
                         <div className="card setting-card">
                             <div style={{ fontWeight: 600, fontSize: '14.5px', marginBottom: '8px' }}>Appearance</div>
+                            <div className="setting-row" style={{ alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                                <div>
+                                    <div className="t">Theme accent color</div>
+                                    <div className="d">Choose your preferred accent color.</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                    {THEME_COLORS.map((c) => {
+                                        const isSelected = (config.themeColor || 'emerald') === c.id;
+                                        return (
+                                            <button
+                                                key={c.id}
+                                                type="button"
+                                                title={c.name}
+                                                onClick={() => {
+                                                    applyThemeColor(c.id);
+                                                    handleConfigChange('themeColor', c.id);
+                                                }}
+                                                style={{
+                                                    width: '26px',
+                                                    height: '26px',
+                                                    borderRadius: '50%',
+                                                    background: c.accent,
+                                                    border: isSelected ? '2px solid #fff' : '2px solid transparent',
+                                                    boxShadow: isSelected ? `0 0 0 2px ${c.accent}` : 'none',
+                                                    cursor: 'pointer',
+                                                    transition: 'transform 0.15s ease'
+                                                }}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            </div>
                             <div className="setting-row"><div><div className="t">Compact density</div><div className="d">Display more subscriptions per screen.</div></div><Toggle defaultOn={false} /></div>
                             <div className="setting-row"><div><div className="t">High contrast borders</div><div className="d">Increase card outline visibility.</div></div><Toggle defaultOn={true} /></div>
                         </div>

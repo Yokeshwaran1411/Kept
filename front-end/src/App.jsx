@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { applyThemeColor } from './utils/themeColor';
 
 import Auth from './components/Auth';
 import Sidebar from './components/Sidebar';
@@ -74,6 +75,11 @@ export default function App() {
 		setNotifications(prev => [newNotif, ...prev]);
 	};
 	const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+
+	useEffect(() => {
+		const savedColor = localStorage.getItem('kept_theme_color') || 'emerald';
+		applyThemeColor(savedColor);
+	}, []);
 
 	// Subscriptions state
 	const [subscriptions, setSubscriptions] = useState([]);

@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis
 import EmptySubscriptions from './EmptySubscriptions';
 import { CreditCardIcon, TrendingUpIcon, LineChartIcon } from './icons/AnimatedIcons';
 
-const COLORS = ['#3ddc97', '#2bb97a', '#22c17e', '#0f7a52', '#e5a95f', '#e5695f'];
+const COLORS = ['var(--accent)', 'var(--accent-dim)', 'var(--accent-deep)', '#e5a95f', '#4da3ff', '#e5695f'];
 
 const getMonthlyAmount = (s) => {
 	const raw = Number(s.price ?? s.amount ?? 0);
